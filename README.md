@@ -196,7 +196,7 @@ Or run the 11 attack URLs from the demo against your own tool: they are in [`Att
 
 ## 📺 Video
 
-Video: <YOUTUBE_URL>
+Video: [I Allow-Listed One Host. My AI Agent Still Reached Localhost](https://youtu.be/kO3gd0VLjls)
 
 ## Credit
 
