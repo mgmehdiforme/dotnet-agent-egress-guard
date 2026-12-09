@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EgressGuard/EgressGuard.csproj" />
+    <Project Path="src/EgressGuard.Demo/EgressGuard.Demo.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/AgentFrameworkWiring/AgentFrameworkWiring.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EgressGuard.Tests/EgressGuard.Tests.csproj" />
+  </Folder>
+</Solution>

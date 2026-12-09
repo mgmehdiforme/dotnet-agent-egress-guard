@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build (warnings are errors)
+        run: dotnet build EgressGuard.slnx -c Release
+      - name: Test
+        run: dotnet test --solution EgressGuard.slnx -c Release --no-build
+      - name: Offline attack demo (exit code 1 if any attack gets through)
+        run: dotnet run --project src/EgressGuard.Demo -c Release --no-build
+      - name: Check command blocks the metadata address
+        run: |
+          set +e
+          dotnet run --project src/EgressGuard.Demo -c Release --no-build -- check http://169.254.169.254/latest/meta-data/ --allow example.com
+          code=$?
+          test "$code" -eq 1 || { echo "expected exit 1, got $code"; exit 1; }
+      - name: Real Microsoft Agent Framework 1.29.0 handler, with and without the guard
+        run: dotnet run --project samples/AgentFrameworkWiring -c Release --no-build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t egress-guard .
+      - name: Run the demo in the container
+        run: docker run --rm egress-guard
