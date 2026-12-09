@@ -107,7 +107,7 @@ The host lists are frozen when the policy is first used: build a new policy inst
 
 ## 🤝 With Microsoft Agent Framework 1.29.0
 
-Agent Framework's declarative handlers take a host list, an `IHttpMessageHandlerFactory` and a client name. `AddEgressGuard` configures that named pipeline, so the two lists stack. [`samples/AgentFrameworkWiring`](samples/AgentFrameworkWiring/Program.cs) sends the same request through the real `DefaultHttpRequestHandler` twice. The target is an allow-listed *name* that resolves to loopback:
+Agent Framework's declarative handlers take a host list, an `IHttpMessageHandlerFactory` and a client name. `AddEgressGuard` configures that named pipeline, so the two lists stack. [`samples/AgentFrameworkWiring`](samples/AgentFrameworkWiring/Program.cs) sends the same request through the real `DefaultHttpRequestHandler` twice. The target is an allow-listed, ordinary-looking *name* (`partner-api.example.com`) whose DNS answer, supplied by a test resolver, is `127.0.0.1`:
 
 ```bash
 dotnet run --project samples/AgentFrameworkWiring
@@ -125,7 +125,7 @@ DefaultHttpRequestHandler handler = new(
     "WorkflowHttp");
 ```
 
-This sample runs in CI against the published `Microsoft.Agents.AI.Workflows.Declarative` 1.29.0 package. Only the HTTP request handler is covered; the MCP tool handler and A2A take the same kind of named pipeline but are not tested here.
+This sample runs in CI against the published `Microsoft.Agents.AI.Workflows.Declarative` 1.29.0 package. Only the HTTP request handler is covered (it has had its host list since 1.28.0); the MCP tool handler and A2A, which got theirs in 1.29.0, are not tested here.
 
 ## 🏗 Architecture
 

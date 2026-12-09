@@ -34,9 +34,10 @@ internal static class AttackDemo
         ui.Title("2. Same agent, same page, HttpClient behind EgressGuard");
         var guarded = new SimulatedInternet();
         var dns = new SimulatedDns();
-        using var metrics = new EgressMetrics();
+        using var meters = new ScopedMeterFactory();
+        using var metrics = new EgressMetrics(meters);
         var counts = new SortedDictionary<string, long>(StringComparer.Ordinal);
-        using var listener = Listen(counts);
+        using var listener = Listen(counts, meters);
         var policy = DemoPolicy();
         var leaked = false;
         var log = new BlockLog();
@@ -153,13 +154,13 @@ internal static class AttackDemo
         }
     }
 
-    private static MeterListener Listen(SortedDictionary<string, long> counts)
+    private static MeterListener Listen(SortedDictionary<string, long> counts, ScopedMeterFactory scope)
     {
         var listener = new MeterListener
         {
             InstrumentPublished = (instrument, l) =>
             {
-                if (instrument.Meter.Name == EgressMetrics.MeterName && instrument.Name == "egress_guard.requests")
+                if (ReferenceEquals(instrument.Meter.Scope, scope) && instrument.Name == "egress_guard.requests")
                 {
                     l.EnableMeasurementEvents(instrument);
                 }

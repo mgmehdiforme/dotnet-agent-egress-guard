@@ -1,4 +1,5 @@
 using System.Net;
+using EgressGuard.Demo;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
@@ -226,8 +227,9 @@ public class HandlerTests
         var policy = Policy();
         policy.Mode = EgressMode.AuditOnly;
         var logger = new FakeLogger<EgressGuardHandler>();
-        using var metrics = new EgressMetrics();
-        using var collector = new MetricCollector<long>(null, EgressMetrics.MeterName, "egress_guard.requests");
+        using var meters = new ScopedMeterFactory();
+        using var metrics = new EgressMetrics(meters);
+        using var collector = new MetricCollector<long>(meters, EgressMetrics.MeterName, "egress_guard.requests");
         using var client = Client(network, policy, logger: logger, metrics: metrics);
 
         Assert.Equal("internal", await client.GetStringAsync("https://not-listed.example.net/"));
@@ -249,8 +251,9 @@ public class HandlerTests
         policy.Mode = EgressMode.AuditOnly;
         policy.MaxResponseBytes = 1024;
         var logger = new FakeLogger<EgressGuardHandler>();
-        using var metrics = new EgressMetrics();
-        using var collector = new MetricCollector<long>(null, EgressMetrics.MeterName, "egress_guard.requests");
+        using var meters = new ScopedMeterFactory();
+        using var metrics = new EgressMetrics(meters);
+        using var collector = new MetricCollector<long>(meters, EgressMetrics.MeterName, "egress_guard.requests");
         using var client = Client(network, policy, logger: logger, metrics: metrics);
 
         using var response = await client.GetAsync("https://cdn.example.com/big");
@@ -300,8 +303,9 @@ public class HandlerTests
     {
         var network = new FakeNetwork(_ => throw new HttpRequestException("connection refused"));
         var logger = new FakeLogger<EgressGuardHandler>();
-        using var metrics = new EgressMetrics();
-        using var collector = new MetricCollector<long>(null, EgressMetrics.MeterName, "egress_guard.requests");
+        using var meters = new ScopedMeterFactory();
+        using var metrics = new EgressMetrics(meters);
+        using var collector = new MetricCollector<long>(meters, EgressMetrics.MeterName, "egress_guard.requests");
         using var client = Client(network, logger: logger, metrics: metrics);
 
         var error = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync("https://docs.example.com/"));
@@ -338,8 +342,9 @@ public class HandlerTests
     public async Task Every_decision_is_counted_with_bounded_tags()
     {
         var network = new FakeNetwork(_ => FakeNetwork.Ok());
-        using var metrics = new EgressMetrics();
-        using var collector = new MetricCollector<long>(null, EgressMetrics.MeterName, "egress_guard.requests");
+        using var meters = new ScopedMeterFactory();
+        using var metrics = new EgressMetrics(meters);
+        using var collector = new MetricCollector<long>(meters, EgressMetrics.MeterName, "egress_guard.requests");
         using var client = Client(network, metrics: metrics);
 
         await client.GetStringAsync("https://docs.example.com/");
